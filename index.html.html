@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>პრომპტ-კონსტრუქტივიზმი, ტიურინგის ტესტი და სერლის ჩინური ოთახი</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #0f172a;
+      --indigo: #4338ca;
+      --indigo-light: #e0e7ff;
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --teal-light: #ccfbf1;
+      --amber: #b45309;
+      --amber-light: #fef3c7;
+      --rose: #be123c;
+      --rose-light: #ffe4e6;
+      --emerald: #047857;
+      --emerald-light: #d1fae5;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Georgian", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================
+       HEADER & NAVIGATION
+       ========================================== */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #312e81 60%, #0f766e 100%);
+      color: #ffffff;
+      padding: 1.5rem 1.25rem 0 1.25rem;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      padding-bottom: 1.25rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin-top: 0.2rem;
+    }
+
+    .edu-credit-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.45rem;
+      padding: 0.22rem 0.7rem;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+
+    .progress-pill {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 0.75rem 1rem;
+      min-width: 220px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2dd4bf, #fbbf24);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .tab-nav {
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      padding-bottom: 0;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 0.8rem 1.15rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 12px 12px 0 0;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--indigo);
+    }
+
+    /* ==========================================
+       MAIN LAYOUT & CARDS
+       ========================================== */
+    .app-main {
+      max-width: 1200px;
+      width: 100%;
+      margin: 1.75rem auto;
+      padding: 0 1.25rem;
+      flex: 1;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.45rem;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+      line-height: 1.3;
+    }
+
+    .card h3 {
+      font-size: 1.18rem;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-indigo { background: var(--indigo-light); color: var(--indigo); }
+    .badge-teal { background: var(--teal-light); color: var(--teal-dark); }
+    .badge-amber { background: var(--amber-light); color: var(--amber); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .concept-box {
+      background: var(--surface-alt);
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--indigo);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+    }
+
+    .concept-box.teal { border-left-color: var(--teal); }
+    .concept-box.amber { border-left-color: #d97706; }
+
+    .concept-box h4 {
+      font-size: 1rem;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .concept-box p {
+      font-size: 0.92rem;
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================
+       BUTTONS & FORMS
+       ========================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary { background: var(--indigo); color: #fff; }
+    .btn-primary:hover { background: #3730a3; }
+
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-teal:hover { background: var(--teal-dark); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+
+    .btn-danger {
+      background: var(--rose-light);
+      color: var(--rose);
+      border: 1px solid #fecdd3;
+    }
+    .btn-danger:hover { background: #fecdd3; }
+
+    .form-group {
+      margin-bottom: 0.9rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .form-control:focus {
+      outline: 2px solid var(--indigo);
+      border-color: transparent;
+    }
+
+    /* ==========================================
+       FLASHCARDS
+       ========================================== */
+    .flashcard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+
+    .flashcard {
+      perspective: 1000px;
+      height: 175px;
+      cursor: pointer;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-front, .flashcard-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .flashcard-front {
+      background: linear-gradient(135deg, #ffffff, #f8fafc);
+      border-color: #c7d2fe;
+    }
+
+    .flashcard-front strong {
+      font-size: 1.05rem;
+      color: var(--indigo);
+    }
+
+    .flashcard-front small {
+      margin-top: 0.45rem;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .flashcard-back {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      transform: rotateY(180deg);
+      border-color: var(--teal);
+      font-size: 0.9rem;
+    }
+
+    /* ==========================================
+       PROMPT JOURNAL
+       ========================================== */
+    .journal-item {
+      background: var(--surface-alt);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .journal-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .journal-text {
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+      background: #fff;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* ==========================================
+       PIXEL-ART PORTRAITS, TIMELINES & ANIMATIONS
+       ========================================== */
+    .portrait-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 1.25rem;
+      border-radius: 14px;
+      border: 3px solid var(--indigo);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+    }
+
+    .portrait-card.searle-theme {
+      border-color: var(--teal);
+    }
+
+    .portrait-svg {
+      width: 144px;
+      height: 144px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 2px solid #475569;
+      image-rendering: pixelated;
+      margin-bottom: 0.75rem;
+    }
+
+    .portrait-card h4 {
+      font-size: 1.05rem;
+      color: #ffffff;
+      margin-bottom: 0.15rem;
+    }
+
+    .portrait-card span {
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    .history-box {
+      margin-top: 1.25rem;
+      padding: 1.25rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+    }
+
+    .history-box h4 {
+      color: var(--indigo);
+      font-size: 1.08rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 1.5rem;
+      border-left: 3px solid var(--indigo);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .timeline.teal-line { border-left-color: var(--teal); }
+
+    .timeline-item {
+      position: relative;
+      background: #ffffff;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -1.95rem;
+      top: 0.95rem;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: var(--indigo);
+      border: 2px solid #ffffff;
+    }
+
+    .timeline.teal-line .timeline-item::before {
+      background: var(--teal);
+    }
+
+    .timeline-year {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--indigo);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      margin-bottom: 0.3rem;
+    }
+
+    .timeline.teal-line .timeline-year {
+      background: var(--teal-dark);
+    }
+
+    .timeline-item p {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .pixel-stage {
+      margin-top: 1.25rem;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      color: #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      overflow: hidden;
+    }
+
+    .pixel-stage-label {
+      font-size: 0.8rem;
+      color: #5eead4;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .pixel-stage-svg {
+      width: 100%;
+      max-width: 520px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    @keyframes pixelFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes pixelBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+    @keyframes tapeSlide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-64px); }
+    }
+    @keyframes symbolPassIn {
+      0% { transform: translateX(-95px); opacity: 0; }
+      25%, 55% { transform: translateX(0); opacity: 1; }
+      80%, 100% { transform: translateX(95px); opacity: 0; }
+    }
+    @keyframes gearPulse {
+      0%, 100% { transform: scale(1); fill: #2dd4bf; }
+      50% { transform: scale(1.08); fill: #fbbf24; }
+    }
+
+    .anim-float { animation: pixelFloat 2.6s ease-in-out infinite; }
+    .anim-float-delay { animation: pixelFloat 2.6s ease-in-out infinite 0.7s; }
+    .anim-float-delay2 { animation: pixelFloat 2.6s ease-in-out infinite 1.3s; }
+    .anim-blink { animation: pixelBlink 1.1s steps(1, end) infinite; }
+    .anim-tape { animation: tapeSlide 3.2s linear infinite; }
+    .anim-symbol-in { animation: symbolPassIn 3.8s ease-in-out infinite; }
+    .anim-gear { transform-box: fill-box; transform-origin: center; animation: gearPulse 1.8s ease-in-out infinite; }
+
+    /* ==========================================
+       SIMULATORS (TURING & CHINESE ROOM)
+       ========================================== */
+    .chat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .chat-box {
+      background: var(--surface-alt);
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-box-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 0.7rem 1rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-messages {
+      padding: 0.9rem;
+      min-height: 150px;
+      max-height: 250px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .msg {
+      padding: 0.55rem 0.8rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      max-width: 92%;
+    }
+
+    .msg-q {
+      background: var(--indigo-light);
+      color: #1e1b4b;
+      align-self: flex-end;
+      font-weight: 600;
+    }
+
+    .msg-a {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      align-self: flex-start;
+    }
+
+    .room-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .glyph-card {
+      background: #0f172a;
+      color: #fbbf24;
+      border-radius: 14px;
+      padding: 1.5rem;
+      text-align: center;
+      border: 2px solid var(--teal);
+    }
+
+    .glyph-big {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin: 0.5rem 0;
+    }
+
+    .rule-table, .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .rule-table th, .rule-table td,
+    .compare-table th, .compare-table td {
+      border: 1px solid #cbd5e1;
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+    }
+
+    .rule-table th, .compare-table th {
+      background: #e2e8f0;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .feedback-box {
+      margin-top: 1rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.success { background: var(--emerald-light); color: #064e3b; border: 1px solid #6ee7b7; }
+    .feedback-box.error { background: var(--rose-light); color: #881337; border: 1px solid #fda4af; }
+    .feedback-box.info { background: var(--indigo-light); color: #1e1b4b; border: 1px solid #a5b4fc; }
+
+    /* ==========================================
+       QUIZ
+       ========================================== */
+    .quiz-q {
+      background: var(--surface-alt);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 0.65rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      background: var(--indigo-light);
+      border-color: var(--indigo);
+    }
+
+    .quiz-opt.correct {
+      background: var(--emerald-light);
+      border-color: var(--emerald);
+      color: #064e3b;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--rose-light);
+      border-color: var(--rose);
+      color: #881337;
+    }
+
+    /* ==========================================
+       FOOTER & TOAST
+       ========================================== */
+    .app-footer {
+      max-width: 1200px;
+      width: calc(100% - 2.5rem);
+      margin: 0 auto 2rem auto;
+      padding: 1.15rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-top: 4px solid var(--indigo);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+      font-size: 0.94rem;
+      color: var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--primary);
+      color: #fff;
+      padding: 0.75rem 1.15rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================
+       ELIZA CHATBOT STYLES
+       ========================================== */
+    .eliza-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .eliza-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      background: #0f172a;
+      border: 3px solid var(--teal);
+      padding: 4px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.14);
+    }
+
+    .eliza-chat-window {
+      background: var(--surface-alt);
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      margin-top: 1rem;
+    }
+
+    .eliza-chat-topbar {
+      background: linear-gradient(90deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      padding: 0.7rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .eliza-status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      margin-right: 0.45rem;
+    }
+
+    .eliza-messages {
+      padding: 1rem;
+      min-height: 290px;
+      max-height: 410px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      background: #f8fafc;
+    }
+
+    .eliza-msg {
+      padding: 0.65rem 0.95rem;
+      border-radius: 12px;
+      font-size: 0.93rem;
+      line-height: 1.5;
+      max-width: 85%;
+      word-wrap: break-word;
+    }
+
+    .eliza-msg.user {
+      background: var(--indigo);
+      color: #ffffff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .eliza-msg.bot {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .eliza-msg-meta {
+      display: block;
+      font-size: 0.74rem;
+      opacity: 0.72;
+      margin-bottom: 0.2rem;
+      font-weight: 700;
+    }
+
+    .eliza-typing {
+      display: none;
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.65rem 0.95rem;
+      gap: 0.3rem;
+      align-items: center;
+    }
+
+    .eliza-typing.show {
+      display: inline-flex;
+    }
+
+    .eliza-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: elizaBounce 1.2s infinite ease-in-out;
+    }
+
+    .eliza-dot:nth-child(2) { animation-delay: 0.18s; }
+    .eliza-dot:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes elizaBounce {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .eliza-input-row {
+      display: flex;
+      gap: 0.6rem;
+      padding: 0.85rem;
+      background: #ffffff;
+      border-top: 1px solid #cbd5e1;
+    }
+
+    .eliza-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+
+    .eliza-chip {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 0.38rem 0.85rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .eliza-chip:hover {
+      background: var(--indigo-light);
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .chat-grid, .room-grid {
+        grid-template-columns: 1fr;
+      }
+      .header-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .progress-pill {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       HEADER
+       ========================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">🧠</div>
+          <div>
+            <h1>პრომპტ-კონსტრუქტივიზმი, ტიურინგის ტესტი და სერლის ჩინური ოთახი</h1>
+            <p>AI წიგნიერების ინტერაქციული სასწავლო ლაბორატორია • თეორია, სიმულატორები და პრაქტიკა</p>
+            <div class="edu-credit-bar">🎓 სასწავლო მიზნებით შეიქმნა „საგანმანათლებლო ტექნოლოგიის“ მიერ</div>
+          </div>
+        </div>
+        <div class="progress-pill">
+          <div class="progress-label">
+            <span>სასწავლო პროგრესი</span>
+            <span id="progress-text">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tab-nav" aria-label="მთავარი ნავიგაცია">
+        <button class="tab-btn active" data-tab="constructivism">🧩 პრომპტ-კონსტრუქტივიზმი</button>
+        <button class="tab-btn" data-tab="turing">🤖 ტიურინგის ტესტი</button>
+        <button class="tab-btn" data-tab="eliza">💬 ელაიზას ჩატბოტი</button>
+        <button class="tab-btn" data-tab="searle">🚪 სერლის ჩინური ოთახი</button>
+        <button class="tab-btn" data-tab="journal">📓 პრომპტების დღიური</button>
+        <button class="tab-btn" data-tab="quiz">📝 შემაჯამებელი ტესტი</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ==========================================
+         TAB 1: PROMPT CONSTRUCTIVISM
+         ========================================== -->
+    <section id="tab-constructivism" class="tab-panel active">
+      <div class="card">
+        <span class="badge badge-indigo">მოდული 1 • თეორია და მთავარი ცნებები</span>
+        <h2 style="margin-top:0.5rem;">რა არის პრომპტ-კონსტრუქტივიზმი?</h2>
+        <p><strong>პრომპტ-კონსტრუქტივიზმი</strong> არის სწავლის თანამედროვე მიდგომა, სადაც მოსწავლე არ არის ხელოვნური ინტელექტის პასიური მომხმარებელი, არამედ <strong>ცოდნის აქტიური შემქმნელი</strong>. ზუსტი, სტრუქტურირებული და იტერაციული პრომპტების საშუალებით ადამიანი აგებს, ამოწმებს და აღრმავებს საკუთარ გაგებას.</p>
+
+        <div class="grid-3" style="margin-top:1rem;">
+          <div class="concept-box">
+            <h4>1. კონსტრუქტივიზმი</h4>
+            <p>ცოდნა არ გადმოეცემა მზა სახით — მოსწავლე თავად აშენებს მას კითხვების დასმით, ექსპერიმენტებითა და გამოცდილებით.</p>
+          </div>
+          <div class="concept-box teal">
+            <h4>2. პრომპტი როგორც ინსტრუმენტი</h4>
+            <p>კარგი პრომპტი შეიცავს 5 ელემენტს: <strong>როლი</strong>, <strong>კონტექსტი</strong>, <strong>დავალება</strong>, <strong>ფორმატი</strong> და <strong>შეზღუდვა</strong>.</p>
+          </div>
+          <div class="concept-box amber">
+            <h4>3. იტერაცია</h4>
+            <p>პირველი პასუხი იშვიათად არის სრულყოფილი. პრომპტის დახვეწა, კითხვის დაზუსტება და ხელახალი ცდა სწავლის მთავარი ნაწილია.</p>
+          </div>
+          <div class="concept-box">
+            <h4>4. კრიტიკული შეფასება</h4>
+            <p>AI-ის ნებისმიერი პასუხი საჭიროებს გადამოწმებას, წყაროების შედარებას და ლოგიკურ ანალიზს.</p>
+          </div>
+          <div class="concept-box amber">
+            <h4>5. AI ჰალუცინაციები</h4>
+            <p>შემთხვევა, როდესაც ენობრივი მოდელი დამაჯერებელი ტონით წერს მცდარ ან გამოგონილ ფაქტებს.</p>
+          </div>
+          <div class="concept-box teal">
+            <h4>6. სინტაქსი vs. სემანტიკა</h4>
+            <p><strong>სინტაქსი</strong> — სიმბოლოების ფორმალური წესები. <strong>სემანტიკა</strong> — რეალური შინაარსი და გააზრება.</p>
+          </div>
+        </div>
+
+        <!-- Pixel-Art Animation: Prompt Constructivism -->
+        <div class="pixel-stage">
+          <div>
+            <div class="pixel-stage-label">პიქსელ-ანიმაცია</div>
+            <p style="color:#cbd5e1; font-size:0.88rem; margin:0.25rem 0 0;">ცოდნის აგება პრომპტ-ბლოკებით და იდეების ნათება</p>
+          </div>
+          <svg class="pixel-stage-svg" viewBox="0 0 420 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <g class="anim-float">
+              <rect x="20" y="34" width="60" height="36" fill="#4338ca"/>
+              <rect x="24" y="38" width="52" height="28" fill="#6366f1"/>
+              <rect x="34" y="48" width="32" height="8" fill="#e0e7ff"/>
+            </g>
+            <rect x="92" y="48" width="16" height="8" fill="#2dd4bf" class="anim-blink"/>
+            <g class="anim-float-delay">
+              <rect x="120" y="34" width="60" height="36" fill="#0f766e"/>
+              <rect x="124" y="38" width="52" height="28" fill="#14b8a6"/>
+              <rect x="134" y="48" width="32" height="8" fill="#ccfbf1"/>
+            </g>
+            <rect x="192" y="48" width="16" height="8" fill="#2dd4bf" class="anim-blink"/>
+            <g class="anim-float-delay2">
+              <rect x="220" y="34" width="60" height="36" fill="#b45309"/>
+              <rect x="224" y="38" width="52" height="28" fill="#f59e0b"/>
+              <rect x="234" y="48" width="32" height="8" fill="#fef3c7"/>
+            </g>
+            <rect x="292" y="48" width="16" height="8" fill="#fbbf24" class="anim-blink"/>
+            <g class="anim-float">
+              <rect x="336" y="18" width="36" height="8" fill="#fde047"/>
+              <rect x="328" y="26" width="52" height="28" fill="#facc15"/>
+              <rect x="336" y="54" width="36" height="10" fill="#eab308"/>
+              <rect x="342" y="64" width="24" height="8" fill="#94a3b8"/>
+              <rect x="346" y="72" width="16" height="6" fill="#64748b"/>
+              <rect x="348" y="34" width="8" height="16" fill="#fef9c3" class="anim-blink"/>
+            </g>
+            <rect x="318" y="18" width="6" height="6" fill="#5eead4" class="anim-blink"/>
+            <rect x="386" y="20" width="6" height="6" fill="#fde047" class="anim-blink"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Flashcards -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+          <div>
+            <h3>🃏 ინტერაქციული ფლეშქარდები</h3>
+            <p style="margin:0; font-size:0.9rem; color:var(--text-muted);">დააწკაპუნეთ ბარათზე განმარტების სანახავად (გადაბრუნებული ბარათების რაოდენობა ინახება).</p>
+          </div>
+          <span class="badge badge-teal" id="flashcard-counter">ნანახი: 0 / 6</span>
+        </div>
+        <div class="flashcard-grid" id="flashcard-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 2: ALAN TURING & TURING TEST
+         ========================================== -->
+    <section id="tab-turing" class="tab-panel">
+      <div class="card">
+        <span class="badge badge-indigo">1950 • The Imitation Game</span>
+        <h2 style="margin-top:0.5rem;">ალან ტიურინგი და „ტიურინგის ტესტი“</h2>
+        <div class="grid-2" style="align-items:center; grid-template-columns: minmax(210px, 250px) 1fr;">
+          <!-- Alan Turing Pixel-Art Portrait -->
+          <div class="portrait-card">
+            <svg class="portrait-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-label="ალან ტიურინგის პიქსელ-პორტრეტი">
+              <rect width="32" height="32" fill="#1e293b"/>
+              <rect x="10" y="4" width="12" height="3" fill="#475569"/>
+              <rect x="9" y="6" width="14" height="4" fill="#64748b"/>
+              <rect x="9" y="10" width="2" height="4" fill="#475569"/>
+              <rect x="21" y="10" width="2" height="3" fill="#475569"/>
+              <rect x="11" y="9" width="10" height="10" fill="#f1c27d"/>
+              <rect x="12" y="19" width="8" height="2" fill="#e0ac69"/>
+              <rect x="13" y="12" width="2" height="2" fill="#0f172a"/>
+              <rect x="17" y="12" width="2" height="2" fill="#0f172a"/>
+              <rect x="15" y="14" width="2" height="2" fill="#d9a066"/>
+              <rect x="14" y="17" width="4" height="1" fill="#8d5524"/>
+              <rect x="11" y="21" width="10" height="3" fill="#f8fafc"/>
+              <rect x="15" y="21" width="2" height="9" fill="#0d9488"/>
+              <rect x="6" y="22" width="6" height="10" fill="#312e81"/>
+              <rect x="20" y="22" width="6" height="10" fill="#312e81"/>
+              <rect x="10" y="24" width="5" height="8" fill="#1e1b4b"/>
+              <rect x="17" y="24" width="5" height="8" fill="#1e1b4b"/>
+              <rect x="3" y="5" width="2" height="2" fill="#2dd4bf" class="anim-blink"/>
+              <rect x="27" y="8" width="2" height="2" fill="#6366f1" class="anim-blink"/>
+            </svg>
+            <h4>ალან ტიურინგი</h4>
+            <span>1912–1954 • მათემატიკოსი</span>
+          </div>
+
+          <div>
+            <p><strong>ალან ტიურინგი</strong> იყო ბრიტანელი მათემატიკოსი, ლოგიკოსი და კომპიუტერული მეცნიერების პიონერი. 1950 წელს სტატიაში <em>„Computing Machinery and Intelligence“</em> მან დასვა კითხვა: <strong>„შეუძლიათ თუ არა მანქანებს ფიქრი?“</strong></p>
+            <p>რადგან „ფიქრის“ ზუსტი განმარტება რთულია, ტიურინგმა შემოგვთავაზა <strong>„იმიტაციის თამაში“</strong>: თუ ადამიანი-გამომცდელი ტექსტური დიალოგის შემდეგ ვერ არჩევს, რომელი მოსაუბრეა ადამიანი და რომელი — კომპიუტერი, მაშინ მანქანამ წარმატებით გაიარა ტესტი.</p>
+            <div class="concept-box" style="margin-top:0.75rem;">
+              <h4>💡 ქცევითი მიდგომა</h4>
+              <p>ტიურინგისთვის გადამწყვეტია <strong>გარეგანი ქცევა და შედეგი</strong>. თუ მანქანა ადამიანის მსგავსად საუბრობს, გვაქვს საფუძველი, ის ინტელექტუალურად ჩავთვალოთ.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- History Timeline -->
+        <div class="history-box">
+          <h4>📜 ტიურინგის თეორიის ისტორია</h4>
+          <div class="timeline">
+            <div class="timeline-item">
+              <span class="timeline-year">1950</span>
+              <p>ალან ტიურინგი აქვეყნებს სტატიას <em>„Computing Machinery and Intelligence“</em> და სთავაზობს მსოფლიოს „იმიტაციის თამაშს“.</p>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-year">1966</span>
+              <p>შეიქმნა პირველი ჩატბოტი <strong>ELIZA</strong>, რომელმაც მარტივი შაბლონებითაც კი ბევრ ადამიანს აგრძნობინა, თითქოს ცოცხალ ფსიქოთერაპევტს ესაუბრებოდნენ.</p>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-year">2020-იანი წლები</span>
+              <p>თანამედროვე დიდი ენობრივი მოდელები (<strong>LLM</strong>) ბუნებრივად საუბრობენ, რის გამოც ტიურინგის ტესტი AI წიგნიერების მთავარ სავარჯიშოდ იქცა.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pixel-Art Animation: Turing Machine Tape -->
+        <div class="pixel-stage">
+          <div>
+            <div class="pixel-stage-label">პიქსელ-ანიმაცია</div>
+            <p style="color:#cbd5e1; font-size:0.88rem; margin:0.25rem 0 0;">მოძრავი ტიურინგის მანქანის ლენტი და რეტრო AI ტერმინალი</p>
+          </div>
+          <svg class="pixel-stage-svg" viewBox="0 0 420 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="10" y="34" width="230" height="36" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <g class="anim-tape">
+              <rect x="20" y="42" width="18" height="20" fill="#312e81"/><rect x="26" y="46" width="6" height="12" fill="#e0e7ff"/>
+              <rect x="52" y="42" width="18" height="20" fill="#0f766e"/><rect x="56" y="46" width="10" height="12" fill="#2dd4bf"/>
+              <rect x="84" y="42" width="18" height="20" fill="#312e81"/><rect x="90" y="46" width="6" height="12" fill="#e0e7ff"/>
+              <rect x="116" y="42" width="18" height="20" fill="#0f766e"/><rect x="120" y="46" width="10" height="12" fill="#2dd4bf"/>
+              <rect x="148" y="42" width="18" height="20" fill="#312e81"/><rect x="154" y="46" width="6" height="12" fill="#e0e7ff"/>
+              <rect x="180" y="42" width="18" height="20" fill="#0f766e"/><rect x="184" y="46" width="10" height="12" fill="#2dd4bf"/>
+              <rect x="212" y="42" width="18" height="20" fill="#312e81"/><rect x="218" y="46" width="6" height="12" fill="#e0e7ff"/>
+              <rect x="244" y="42" width="18" height="20" fill="#0f766e"/><rect x="248" y="46" width="10" height="12" fill="#2dd4bf"/>
+            </g>
+            <rect x="115" y="16" width="20" height="16" fill="#f59e0b"/>
+            <rect x="121" y="32" width="8" height="6" fill="#fbbf24"/>
+            <rect x="242" y="50" width="28" height="4" fill="#2dd4bf"/>
+            <g class="anim-float">
+              <rect x="276" y="16" width="120" height="64" fill="#334155"/>
+              <rect x="284" y="24" width="104" height="48" fill="#0f172a"/>
+              <rect x="304" y="36" width="16" height="12" fill="#2dd4bf"/>
+              <rect x="352" y="36" width="16" height="12" fill="#2dd4bf"/>
+              <rect x="316" y="56" width="40" height="6" fill="#5eead4" class="anim-blink"/>
+              <rect x="332" y="8" width="8" height="8" fill="#f59e0b" class="anim-blink"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Turing Interactive Simulator -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <h3>🕵️ ტიურინგის ტესტის სიმულატორი</h3>
+            <p style="margin:0; font-size:0.92rem; color:var(--text-muted);">დაუსვით კითხვები მოსაუბრე A-ს და B-ს, შეადარეთ მათი პასუხები და გამოიცანით, რომელია <strong>AI (მანქანა)</strong>!</p>
+          </div>
+          <button class="btn btn-outline" id="turing-reset-btn">🔄 ახალი რაუნდი</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem;" id="turing-questions"></div>
+
+        <div class="chat-grid">
+          <div class="chat-box">
+            <div class="chat-box-header">
+              <span>მოსაუბრე A</span>
+              <span style="font-size:0.78rem; color:#94a3b8;">უცნობი</span>
+            </div>
+            <div class="chat-messages" id="chat-a">
+              <div class="msg msg-a">გამარჯობა! მზად ვარ კითხვებისთვის.</div>
+            </div>
+          </div>
+          <div class="chat-box">
+            <div class="chat-box-header">
+              <span>მოსაუბრე B</span>
+              <span style="font-size:0.78rem; color:#94a3b8;">უცნობი</span>
+            </div>
+            <div class="chat-messages" id="chat-b">
+              <div class="msg msg-a">სალამი! რა გაინტერესებს?</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1rem;">
+          <button class="btn btn-primary" onclick="guessTuring('A')">🤖 მგონია, რომ მოსაუბრე A არის AI</button>
+          <button class="btn btn-teal" onclick="guessTuring('B')">🤖 მგონია, რომ მოსაუბრე B არის AI</button>
+        </div>
+        <div class="feedback-box" id="turing-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB: ELIZA CHATBOT (1966)
+         ========================================== -->
+    <section id="tab-eliza" class="tab-panel">
+      <div class="card">
+        <div class="eliza-header">
+          <div class="eliza-avatar" aria-label="ელაიზას პიქსელ-ტერმინალის ავატარი">
+            <svg viewBox="0 0 32 32" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+              <rect width="32" height="32" fill="#0f172a"/>
+              <rect x="4" y="5" width="24" height="19" fill="#334155"/>
+              <rect x="6" y="7" width="20" height="15" fill="#1e293b"/>
+              <rect x="9" y="11" width="4" height="4" fill="#2dd4bf"/>
+              <rect x="19" y="11" width="4" height="4" fill="#2dd4bf"/>
+              <rect x="10" y="17" width="12" height="2" fill="#5eead4" class="anim-blink"/>
+              <rect x="12" y="24" width="8" height="2" fill="#475569"/>
+              <rect x="8" y="26" width="16" height="3" fill="#64748b"/>
+              <rect x="14" y="2" width="4" height="3" fill="#f59e0b" class="anim-blink"/>
+            </svg>
+          </div>
+          <div style="flex:1; min-width:240px;">
+            <span class="badge badge-teal">1966 • Joseph Weizenbaum</span>
+            <h2 style="margin-top:0.35rem; margin-bottom:0.2rem;">💬 ელაიზა (ELIZA) — ქართული ჩატბოტი</h2>
+            <p style="margin:0; font-size:0.93rem; color:var(--text-muted);">ისტორიაში ერთ-ერთი პირველი ჩატბოტი, რომელიც საუბრის იმიტაციას <strong>შაბლონების დამთხვევით (pattern-matching)</strong> და რეფლექსური კითხვებით ახდენს — შინაარსის რეალური გააზრების გარეშე.</p>
+          </div>
+        </div>
+
+        <div class="concept-box teal">
+          <h4>🔗 კავშირი ტიურინგის ტესტთან და სერლის ჩინურ ოთახთან</h4>
+          <p>ესაუბრეთ ელაიზას გამართული ქართულით და დააკვირდით: მიუხედავად იმისა, რომ პასუხები ბუნებრივად ჟღერს, ელაიზა მხოლოდ ფორმალურ წესებს (სინტაქსს) მიჰყვება. შეგიძლიათ დაიწყოთ ქვემოთ მოცემული სწრაფი კითხვებით:</p>
+        </div>
+
+        <div class="eliza-chips" id="eliza-chips">
+          <button type="button" class="eliza-chip">გამარჯობა, ვინ ხარ?</button>
+          <button type="button" class="eliza-chip">მე ვფიქრობ, რომ AI ფიქრობს</button>
+          <button type="button" class="eliza-chip">რა არის ტიურინგის ტესტი?</button>
+          <button type="button" class="eliza-chip">ცოტა დაბნეული ვარ</button>
+          <button type="button" class="eliza-chip">შენ გესმის რას გეუბნები?</button>
+        </div>
+
+        <div class="eliza-chat-window">
+          <div class="eliza-chat-topbar">
+            <span><span class="eliza-status-dot"></span>ელაიზა — რეჟიმი: 100% ოფლაინ (ქართული)</span>
+            <button type="button" class="btn btn-outline" id="eliza-clear-btn" style="padding:0.28rem 0.65rem; font-size:0.78rem;">🗑️ ჩატის გასუფთავება</button>
+          </div>
+
+          <div class="eliza-messages" id="eliza-messages"></div>
+
+          <div style="padding:0 1rem 0.65rem 1rem; background:#f8fafc;">
+            <div class="eliza-typing" id="eliza-typing" aria-label="ელაიზა ბეჭდავს">
+              <span class="eliza-dot"></span>
+              <span class="eliza-dot"></span>
+              <span class="eliza-dot"></span>
+            </div>
+          </div>
+
+          <div class="eliza-input-row">
+            <input type="text" id="eliza-input" class="form-control" placeholder="დაწერეთ შეკითხვა ან ფიქრი ქართულად..." autocomplete="off">
+            <button type="button" id="eliza-send-btn" class="btn btn-teal">გაგზავნა</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 3: JOHN SEARLE & CHINESE ROOM
+         ========================================== -->
+    <section id="tab-searle" class="tab-panel">
+      <div class="card">
+        <span class="badge badge-teal">1980 • Chinese Room Argument</span>
+        <h2 style="margin-top:0.5rem;">ჯონ სერლი და „ჩინური ოთახი“</h2>
+        <div class="grid-2" style="align-items:center; grid-template-columns: minmax(210px, 250px) 1fr;">
+          <!-- John Searle Pixel-Art Portrait -->
+          <div class="portrait-card searle-theme">
+            <svg class="portrait-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-label="ჯონ სერლის პიქსელ-პორტრეტი">
+              <rect width="32" height="32" fill="#1e293b"/>
+              <rect x="10" y="4" width="12" height="3" fill="#cbd5e1"/>
+              <rect x="9" y="6" width="14" height="3" fill="#e2e8f0"/>
+              <rect x="9" y="9" width="2" height="4" fill="#94a3b8"/>
+              <rect x="21" y="9" width="2" height="4" fill="#94a3b8"/>
+              <rect x="11" y="9" width="10" height="10" fill="#f1c27d"/>
+              <rect x="12" y="19" width="8" height="2" fill="#e0ac69"/>
+              <rect x="12" y="11" width="3" height="3" fill="none" stroke="#0f172a" stroke-width="0.8"/>
+              <rect x="17" y="11" width="3" height="3" fill="none" stroke="#0f172a" stroke-width="0.8"/>
+              <rect x="15" y="12" width="2" height="1" fill="#0f172a"/>
+              <rect x="13" y="12" width="1" height="1" fill="#0f172a"/>
+              <rect x="18" y="12" width="1" height="1" fill="#0f172a"/>
+              <rect x="15" y="14" width="2" height="2" fill="#d9a066"/>
+              <rect x="14" y="17" width="4" height="1" fill="#8d5524"/>
+              <rect x="11" y="21" width="10" height="3" fill="#e2e8f0"/>
+              <rect x="6" y="22" width="6" height="10" fill="#0f766e"/>
+              <rect x="20" y="22" width="6" height="10" fill="#0f766e"/>
+              <rect x="10" y="24" width="5" height="8" fill="#134e4a"/>
+              <rect x="17" y="24" width="5" height="8" fill="#134e4a"/>
+              <rect x="15" y="22" width="2" height="8" fill="#cbd5e1"/>
+              <rect x="3" y="6" width="2" height="2" fill="#fbbf24" class="anim-blink"/>
+              <rect x="27" y="5" width="2" height="2" fill="#2dd4bf" class="anim-blink"/>
+            </svg>
+            <h4>ჯონ სერლი</h4>
+            <span>დ. 1932 • ფილოსოფოსი</span>
+          </div>
+
+          <div>
+            <p>ამერიკელმა ფილოსოფოსმა <strong>ჯონ სერლმა</strong> 1980 წელს წამოაყენა აზრითი ექსპერიმენტი ტიურინგის ტესტის საპასუხოდ. ადამიანი, რომელმაც ჩინური საერთოდ არ იცის, ზის ოთახში და <strong>ინსტრუქციების წიგნის</strong> მიხედვით შემოსულ იეროგლიფებზე შესაბამის სიმბოლოებს აბრუნებს გარეთ.</p>
+            <p>გარეთ მყოფებს ეჩვენებათ, რომ ოთახში მჯდომი შესანიშნავად ფლობს ჩინურს, სინამდვილეში კი მას <strong>არაფერი ესმის</strong> — ის მხოლოდ წესებს (სინტაქსს) მიჰყვება!</p>
+          </div>
+        </div>
+
+        <!-- History Timeline -->
+        <div class="history-box">
+          <h4>📜 სერლის თეორიის ისტორია</h4>
+          <div class="timeline teal-line">
+            <div class="timeline-item">
+              <span class="timeline-year">1980</span>
+              <p>ჯონ სერლი აქვეყნებს სტატიას <em>„Minds, Brains, and Programs“</em> და აყალიბებს <strong>ჩინური ოთახის არგუმენტს</strong>.</p>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-year">სინტაქსი vs სემანტიკა</span>
+              <p>სერლმა მკაფიოდ განასხვავა <strong>სინტაქსი</strong> (სიმბოლოების მანიპულაცია წესებით) და <strong>სემანტიკა</strong> (მნიშვნელობის რეალური გააზრება).</p>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-year">დღეს</span>
+              <p>არგუმენტი კვლავ აქტუალურია: AI ტექსტს სტატისტიკურად აგებს და არა ადამიანური ცნობიერებით.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pixel-Art Animation: Chinese Room -->
+        <div class="pixel-stage">
+          <div>
+            <div class="pixel-stage-label">პიქსელ-ანიმაცია</div>
+            <p style="color:#cbd5e1; font-size:0.88rem; margin:0.25rem 0 0;">სიმბოლოების გავლა ჩინურ ოთახში: შეტანა → წესები → პასუხი</p>
+          </div>
+          <svg class="pixel-stage-svg" viewBox="0 0 420 96" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+            <rect x="130" y="12" width="160" height="72" fill="#1e293b" stroke="#2dd4bf" stroke-width="3"/>
+            <rect x="124" y="38" width="10" height="20" fill="#0f172a"/>
+            <rect x="286" y="38" width="10" height="20" fill="#0f172a"/>
+            <rect x="180" y="28" width="60" height="40" fill="#312e81"/>
+            <rect x="186" y="34" width="20" height="28" fill="#e0e7ff"/>
+            <rect x="214" y="34" width="20" height="28" fill="#e0e7ff"/>
+            <rect x="206" y="28" width="8" height="40" fill="#0f766e"/>
+            <rect x="204" y="16" width="12" height="8" class="anim-gear"/>
+            <g class="anim-symbol-in">
+              <rect x="198" y="40" width="24" height="16" fill="#f59e0b"/>
+              <text x="210" y="52" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="bold">你好</text>
+            </g>
+            <text x="64" y="52" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">შეტანა →</text>
+            <text x="358" y="52" text-anchor="middle" fill="#5eead4" font-size="11" font-weight="bold">→ პასუხი</text>
+          </svg>
+        </div>
+
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>კრიტერიუმი</th>
+              <th>ტიურინგის ტესტი (1950)</th>
+              <th>სერლის ჩინური ოთახი (1980)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>მთავარი ფოკუსი</strong></td>
+              <td>გარეგანი ქცევა და პასუხის ხარისხი</td>
+              <td>შინაგანი გააზრება და ცნობიერება</td>
+            </tr>
+            <tr>
+              <td><strong>საკვანძო ცნება</strong></td>
+              <td>იმიტაციის თამაში</td>
+              <td>სინტაქსი vs. სემანტიკა</td>
+            </tr>
+            <tr>
+              <td><strong>დასკვნა</strong></td>
+              <td>თუ ადამიანივით საუბრობს, „ჭკვიანია“</td>
+              <td>წესების შესრულება არ ნიშნავს გაგებას</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Chinese Room Simulator -->
+      <div class="card">
+        <h3>🚪 „ჩინური ოთახის“ ინტერაქციული სიმულატორი</h3>
+        <p>თქვენ ოთახში ზიხართ! შემოვიდა უცნობი ჩინური ბარათი. იპოვეთ შესაბამისი პასუხი ქვემოთ მოცემულ <strong>წესების წიგნში</strong> და გააგზავნეთ გარეთ.</p>
+
+        <div class="room-grid">
+          <div class="glyph-card">
+            <div style="font-size:0.82rem; color:#94a3b8; text-transform:uppercase; letter-spacing:0.05em;">შემოსული სიმბოლო</div>
+            <div class="glyph-big" id="room-input-glyph">你好</div>
+            <p style="font-size:0.88rem; color:#cbd5e1; margin-bottom:1rem;">აირჩიეთ სწორი საპასუხო სიმბოლო:</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:0.5rem;" id="room-choices"></div>
+            <button class="btn btn-outline" style="margin-top:1rem; font-size:0.84rem;" id="room-next-btn">შემდეგი ბარათი →</button>
+          </div>
+
+          <div>
+            <h4 style="color:var(--primary); margin-bottom:0.35rem;">📖 წესების წიგნი (ალგორითმი)</h4>
+            <table class="rule-table">
+              <thead>
+                <tr>
+                  <th>თუ შემოვიდა</th>
+                  <th>გაგზავნე პასუხად</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>你好</strong></td><td><strong>你好！很高兴认识你</strong></td></tr>
+                <tr><td><strong>谢谢</strong></td><td><strong>不客气</strong></td></tr>
+                <tr><td><strong>你叫什么？</strong></td><td><strong>我是AI助手</strong></td></tr>
+                <tr><td><strong>再见</strong></td><td><strong>再见，祝你好运</strong></td></tr>
+              </tbody>
+            </table>
+            <div class="feedback-box" id="room-feedback"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 4: PROMPT JOURNAL
+         ========================================== -->
+    <section id="tab-journal" class="tab-panel">
+      <div class="card">
+        <span class="badge badge-amber">პრაქტიკა • 5-ელემენტიანი ფორმულა</span>
+        <h2 style="margin-top:0.5rem;">📓 პრომპტ-კონსტრუქტივიზმის დღიური</h2>
+        <p>შეადგინეთ სტრუქტურირებული პრომპტი 5 ელემენტის გამოყენებით. ყველა ჩანაწერი ავტომატურად ინახება თქვენს ბრაუზერში (<code>localStorage</code>).</p>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="p-role">1. როლი (ვინ უნდა იყოს AI?)</label>
+            <input type="text" id="p-role" class="form-control" placeholder="მაგ: იყავი ფილოსოფიის მასწავლებელი">
+          </div>
+          <div class="form-group">
+            <label for="p-context">2. კონტექსტი (ვისთვის / რა მიზნით?)</label>
+            <input type="text" id="p-context" class="form-control" placeholder="მაგ: მე-10 კლასის მოსწავლისთვის">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="p-task">3. დავალება (რა უნდა გააკეთოს?)</label>
+          <textarea id="p-task" rows="2" class="form-control" placeholder="მაგ: ამიხსენი განსხვავება ტიურინგის ტესტსა და სერლის ჩინურ ოთახს შორის"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="p-format">4. ფორმატი</label>
+            <input type="text" id="p-format" class="form-control" placeholder="მაგ: ცხრილისა და 3 მთავარი პუნქტის სახით">
+          </div>
+          <div class="form-group">
+            <label for="p-limit">5. შეზღუდვა</label>
+            <input type="text" id="p-limit" class="form-control" placeholder="მაგ: მაქსიმუმ 150 სიტყვა, მარტივი ქართულით">
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:0.5rem;">
+          <button class="btn btn-primary" id="save-prompt-btn">💾 დღიურში შენახვა</button>
+          <button class="btn btn-teal" id="export-prompt-btn">⬇️ ექსპორტი (.txt)</button>
+          <button class="btn btn-danger" id="clear-prompts-btn">🗑️ ყველას წაშლა</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>შენახული პრომპტები (<span id="journal-count">0</span>)</h3>
+        <div id="journal-list" style="margin-top:0.5rem;"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         TAB 5: QUIZ
+         ========================================== -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <div>
+            <span class="badge badge-indigo">შემაჯამებელი შემოწმება</span>
+            <h2 style="margin-top:0.35rem; margin-bottom:0;">📝 ინტერაქციული ქვიზი (5 კითხვა)</h2>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.65rem;">
+            <span class="badge badge-teal" id="quiz-score-badge">ქულა: 0 / 5</span>
+            <button class="btn btn-outline" id="quiz-reset-btn">🔄 თავიდან დაწყება</button>
+          </div>
+        </div>
+        <div id="quiz-container"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================
+       FOOTER
+       ========================================== -->
+  <footer class="app-footer">
+    🎓 <strong>სასწავლო მიზნებით შეიქმნა „საგანმანათლებლო ტექნოლოგიის“ მიერ</strong>
+    <p style="font-size:0.84rem; color:var(--text-muted); margin:0.25rem 0 0;">პრომპტ-კონსტრუქტივიზმი • ტიურინგის ტესტი • სერლის ჩინური ოთახი</p>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==========================================
+       STATE & LOCALSTORAGE
+       ========================================== */
+    const STORAGE_KEY = 'prompt_constructivism_ai_lab_v1';
+
+    let state = {
+      activeTab: 'constructivism',
+      visitedTabs: { constructivism: true },
+      flippedCards: {},
+      turingDone: false,
+      elizaDone: false,
+      elizaHistory: [],
+      roomDone: false,
+      prompts: [],
+      quizAnswers: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('localStorage load failed', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save failed', e);
+      }
+      updateProgress();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function updateProgress() {
+      const tabsDone = Object.keys(state.visitedTabs).length / 6;
+      const cardsDone = Object.keys(state.flippedCards).length / 6;
+      const turingScore = state.turingDone ? 1 : 0;
+      const elizaScore = state.elizaDone ? 1 : 0;
+      const roomScore = state.roomDone ? 1 : 0;
+      const journalScore = state.prompts.length > 0 ? 1 : 0;
+      const quizScore = Object.keys(state.quizAnswers).length / 5;
+
+      const total = Math.round(((tabsDone + cardsDone + turingScore + elizaScore + roomScore + journalScore + quizScore) / 7) * 100);
+      document.getElementById('progress-text').textContent = `${total}%`;
+      document.getElementById('progress-fill').style.width = `${total}%`;
+    }
+
+    /* ==========================================
+       TABS NAVIGATION
+       ========================================== */
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      state.visitedTabs[tabId] = true;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `tab-${tabId}`);
+      });
+      saveState();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    /* ==========================================
+       FLASHCARDS
+       ========================================== */
+    const flashcardsData = [
+      { id: 'c1', term: 'პრომპტ-კონსტრუქტივიზმი', def: 'სწავლის მიდგომა, სადაც მოსწავლე პრომპტების იტერაციული აგებით თავად ქმნის და ამოწმებს ცოდნას.' },
+      { id: 'c2', term: 'იტერაცია', def: 'პრომპტის ნაბიჯ-ნაბიჯ დახვეწა და ხელახალი ცდა უკეთესი და ზუსტი პასუხის მისაღებად.' },
+      { id: 'c3', term: 'AI ჰალუცინაცია', def: 'როდესაც ხელოვნური ინტელექტი დამაჯერებელი ტონით ქმნის მცდარ ან გამოგონილ ინფორმაციას.' },
+      { id: 'c4', term: 'ტიურინგის ტესტი', def: '1950 წლის ექსპერიმენტი: თუ მოსაუბრე ვერ არჩევს ადამიანსა და მანქანას, მანქანამ ტესტი გაიარა.' },
+      { id: 'c5', term: 'სინტაქსი', def: 'სიმბოლოებისა და წესების ფორმალური დამუშავება მნიშვნელობის გააზრების გარეშე.' },
+      { id: 'c6', term: 'სემანტიკა', def: 'ენის, სიმბოლოებისა და კონტექსტის რეალური შინაარსისა და აზრის გაგება.' }
+    ];
+
+    function renderFlashcards() {
+      const grid = document.getElementById('flashcard-grid');
+      grid.innerHTML = '';
+      flashcardsData.forEach(card => {
+        const el = document.createElement('div');
+        el.className = 'flashcard' + (state.flippedCards[card.id] ? ' flipped' : '');
+        el.innerHTML = `
+          <div class="flashcard-inner">
+            <div class="flashcard-front">
+              <strong>${card.term}</strong>
+              <small>დააწკაპუნეთ გადასაბრუნებლად ↻</small>
+            </div>
+            <div class="flashcard-back">${card.def}</div>
+          </div>
+        `;
+        el.addEventListener('click', () => {
+          el.classList.toggle('flipped');
+          state.flippedCards[card.id] = true;
+          updateFlashcardCounter();
+          saveState();
+        });
+        grid.appendChild(el);
+      });
+      updateFlashcardCounter();
+    }
+
+    function updateFlashcardCounter() {
+      document.getElementById('flashcard-counter').textContent = `ნანახი: ${Object.keys(state.flippedCards).length} / ${flashcardsData.length}`;
+    }
+
+    /* ==========================================
+       TURING SIMULATOR
+       ========================================== */
+    const turingQuestions = [
+      {
+        q: 'როგორი იყო შენი დილა?',
+        human: 'ცოტა მეძინებოდა, ყავა დავლიე და სასწრაფოდ გამოვედი სახლიდან.',
+        ai: 'ჩემი ფუნქციონირება ოპტიმალურ რეჟიმში დაიწყო. მზად ვარ დაგეხმაროთ ნებისმიერ საკითხში!'
+      },
+      {
+        q: 'მოიყვანე მოკლე ლექსი წვიმაზე',
+        human: 'წვიმა უკაკუნებს ფანჯარას, ჩემს ქუჩაზე ყველა გუბე ივსება და ქოლგა სახლში დამრჩა...',
+        ai: 'წვიმის წვეთები ციდან ცვივიან, ბუნებას აცოცხლებენ და ნაზ მელოდიას ქმნიან.'
+      },
+      {
+        q: 'რას ნიშნავს შენთვის მეგობრობა?',
+        human: 'როცა შენი საუკეთესო ძმაკაცი შუაღამესაც გისმენს და შენს ხუმრობებზე გულწრფელად იცინის.',
+        ai: 'მეგობრობა არის სოციალური ურთიერთობის ფორმა, რომელიც ეფუძნება ნდობას, ურთიერთპატივისცემასა და მხარდაჭერას.'
+      }
+    ];
+
+    let aiIs = Math.random() < 0.5 ? 'A' : 'B';
+
+    function initTuring() {
+      aiIs = Math.random() < 0.5 ? 'A' : 'B';
+      document.getElementById('chat-a').innerHTML = '<div class="msg msg-a">გამარჯობა! მზად ვარ კითხვებისთვის.</div>';
+      document.getElementById('chat-b').innerHTML = '<div class="msg msg-a">სალამი! რა გაინტერესებს?</div>';
+      const fb = document.getElementById('turing-feedback');
+      fb.className = 'feedback-box';
+      fb.innerHTML = '';
+
+      const qContainer = document.getElementById('turing-questions');
+      qContainer.innerHTML = '';
+      turingQuestions.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-outline';
+        btn.style.fontSize = '0.84rem';
+        btn.textContent = `❓ ${item.q}`;
+        btn.addEventListener('click', () => askTuring(idx));
+        qContainer.appendChild(btn);
+      });
+    }
+
+    function askTuring(idx) {
+      const item = turingQuestions[idx];
+      const chatA = document.getElementById('chat-a');
+      const chatB = document.getElementById('chat-b');
+      const ansA = aiIs === 'A' ? item.ai : item.human;
+      const ansB = aiIs === 'B' ? item.ai : item.human;
+
+      chatA.innerHTML += `<div class="msg msg-q">${item.q}</div><div class="msg msg-a">${ansA}</div>`;
+      chatB.innerHTML += `<div class="msg msg-q">${item.q}</div><div class="msg msg-a">${ansB}</div>`;
+      chatA.scrollTop = chatA.scrollHeight;
+      chatB.scrollTop = chatB.scrollHeight;
+    }
+
+    window.guessTuring = function(choice) {
+      const fb = document.getElementById('turing-feedback');
+      state.turingDone = true;
+      saveState();
+      if (choice === aiIs) {
+        fb.className = 'feedback-box show success';
+        fb.innerHTML = `<strong>✅ სწორია!</strong> მოსაუბრე <strong>${aiIs}</strong> ნამდვილად AI იყო. ყურადღება მიაქციეთ მის ფორმალურ, ზედმეტად გამართულ სტილს და ადამიანური გამოცდილების ნაკლებობას.`;
+      } else {
+        fb.className = 'feedback-box show error';
+        fb.innerHTML = `<strong>❌ ამჯერად AI-მ გაჯობა!</strong> სინამდვილეში AI იყო მოსაუბრე <strong>${aiIs}</strong>. სწორედ ამიტომ არის ტიურინგის ტესტი საინტერესო.`;
+      }
+    };
+
+    document.getElementById('turing-reset-btn').addEventListener('click', initTuring);
+
+    /* ==========================================
+       CHINESE ROOM SIMULATOR
+       ========================================== */
+    const roomCases = [
+      { input: '你好', correct: '你好！很高兴认识你', meaning: '„გამარჯობა!“ → „გამარჯობა! სასიამოვნოა შენი გაცნობა.“' },
+      { input: '谢谢', correct: '不客气', meaning: '„მადლობა“ → „არაფრის“' },
+      { input: '你叫什么？', correct: '我是AI助手', meaning: '„რა გქვია?“ → „მე AI ასისტენტი ვარ.“' },
+      { input: '再见', correct: '再见，祝你好运', meaning: '„ნახვამდის“ → „ნახვამდის, წარმატებები!“' }
+    ];
+    let roomIdx = 0;
+
+    function renderRoom() {
+      const current = roomCases[roomIdx];
+      document.getElementById('room-input-glyph').textContent = current.input;
+      const choicesEl = document.getElementById('room-choices');
+      choicesEl.innerHTML = '';
+      const fb = document.getElementById('room-feedback');
+      fb.className = 'feedback-box';
+      fb.innerHTML = '';
+
+      roomCases.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-teal';
+        btn.style.fontSize = '0.9rem';
+        btn.textContent = opt.correct;
+        btn.addEventListener('click', () => {
+          state.roomDone = true;
+          saveState();
+          if (opt.correct === current.correct) {
+            fb.className = 'feedback-box show success';
+            fb.innerHTML = `<strong>✅ სინტაქსურად სწორია!</strong> თქვენ წესების წიგნით შეარჩიეთ ზუსტი პასუხი. <strong>თუმცა გაიგეთ თუ არა შინაარსი (სემანტიკა)?</strong><br>რეალური თარგმანი: ${current.meaning}`;
+          } else {
+            fb.className = 'feedback-box show error';
+            fb.innerHTML = `<strong>❌ არასწორი სიმბოლოა.</strong> გადაამოწმეთ წესების წიგნში სტრიქონი <strong>${current.input}</strong>.`;
+          }
+        });
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById('room-next-btn').addEventListener('click', () => {
+      roomIdx = (roomIdx + 1) % roomCases.length;
+      renderRoom();
+    });
+
+    /* ==========================================
+       PROMPT JOURNAL
+       ========================================== */
+    function renderJournal() {
+      const list = document.getElementById('journal-list');
+      document.getElementById('journal-count').textContent = state.prompts.length;
+      if (state.prompts.length === 0) {
+        list.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem;">ჯერ არ გაქვთ შენახული პრომპტები. შეავსეთ ზედა ფორმა და დააჭირეთ „დღიურში შენახვას“.</p>';
+        return;
+      }
+      list.innerHTML = '';
+      state.prompts.forEach((p, idx) => {
+        const item = document.createElement('div');
+        item.className = 'journal-item';
+        item.innerHTML = `
+          <div class="journal-meta">
+            <span>📅 ${p.date}</span>
+            <button class="btn btn-danger" style="padding:0.25rem 0.6rem; font-size:0.78rem;" onclick="deletePrompt(${idx})">წაშლა</button>
+          </div>
+          <div class="journal-text">${p.text}</div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById('save-prompt-btn').addEventListener('click', () => {
+      const role = document.getElementById('p-role').value.trim();
+      const context = document.getElementById('p-context').value.trim();
+      const task = document.getElementById('p-task').value.trim();
+      const format = document.getElementById('p-format').value.trim();
+      const limit = document.getElementById('p-limit').value.trim();
+
+      if (!task) {
+        showToast('გთხოვთ შეავსოთ მინიმუმ „დავალების“ ველი');
+        return;
+      }
+
+      const composed = [
+        role ? `როლი: ${role}` : '',
+        context ? `კონტექსტი: ${context}` : '',
+        `დავალება: ${task}`,
+        format ? `ფორმატი: ${format}` : '',
+        limit ? `შეზღუდვა: ${limit}` : ''
+      ].filter(Boolean).join('\n');
+
+      state.prompts.unshift({
+        date: new Date().toLocaleString('ka-GE'),
+        text: composed
+      });
+      saveState();
+      renderJournal();
+      document.getElementById('p-task').value = '';
+      showToast('პრომპტი შენახულია დღიურში!');
+    });
+
+    window.deletePrompt = function(idx) {
+      state.prompts.splice(idx, 1);
+      saveState();
+      renderJournal();
+      showToast('ჩანაწერი წაიშალა');
+    };
+
+    document.getElementById('clear-prompts-btn').addEventListener('click', () => {
+      state.prompts = [];
+      saveState();
+      renderJournal();
+      showToast('დღიური გასუფთავდა');
+    });
+
+    document.getElementById('export-prompt-btn').addEventListener('click', () => {
+      if (state.prompts.length === 0) {
+        showToast('ექსპორტისთვის ჯერ შეინახეთ პრომპტი');
+        return;
+      }
+      const content = state.prompts.map((p, i) => `--- პრომპტი #${i + 1} (${p.date}) ---\n${p.text}`).join('\n\n');
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'prompt_journal.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ფაილი prompt_journal.txt ჩამოტვირთულია');
+    });
+
+    /* ==========================================
+       QUIZ
+       ========================================== */
+    const quizData = [
+      {
+        q: '1. რა არის პრომპტ-კონსტრუქტივიზმის მთავარი იდეა?',
+        options: [
+          'AI-ისგან მზა პასუხების უკრიტიკოდ გადაწერა',
+          'პრომპტების იტერაციული აგებითა და კრიტიკული შეფასებით ცოდნის აქტიური კონსტრუირება',
+          'მხოლოდ ერთი მოკლე კითხვის დასმა'
+        ],
+        correct: 1,
+        exp: 'პრომპტ-კონსტრუქტივიზმში მოსწავლე აქტიური შემქმნელია, რომელიც პრომპტს იტერაციულად აუმჯობესებს.'
+      },
+      {
+        q: '2. რომელ წელს გამოქვეყნდა ალან ტიურინგის სტატია „Computing Machinery and Intelligence“?',
+        options: ['1950 წელს', '1980 წელს', '1999 წელს'],
+        correct: 0,
+        exp: 'ტიურინგმა „იმიტაციის თამაში“ 1950 წელს შემოგვთავაზა.'
+      },
+      {
+        q: '3. რას ამტკიცებს ჯონ სერლის „ჩინური ოთახის“ არგუმენტი?',
+        options: [
+          'რომ კომპიუტერს ადამიანზე უკეთ ესმის ემოციები',
+          'რომ სიმბოლოების წესებით მანიპულაცია (სინტაქსი) არ ნიშნავს შინაარსის გაგებას (სემანტიკას)',
+          'რომ ჩინური ენის სწავლა შეუძლებელია'
+        ],
+        correct: 1,
+        exp: 'სერლის მიხედვით, სინტაქსი საკმარისი არ არის სემანტიკისა და რეალური ცნობიერებისთვის.'
+      },
+      {
+        q: '4. რას ეწოდება „AI ჰალუცინაცია“?',
+        options: [
+          'როდესაც კომპიუტერს ინტერნეტი ეთიშება',
+          'როდესაც AI დამაჯერებელი ტონით წერს მცდარ ან გამოგონილ ფაქტებს',
+          'როდესაც AI სურათებს ხატავს'
+        ],
+        correct: 1,
+        exp: 'ამიტომ AI-ის პასუხები ყოველთვის საჭიროებს გადამოწმებას.'
+      },
+      {
+        q: '5. ჩამოთვლილთაგან რომელი არ არის სტრუქტურირებული პრომპტის 5-ელემენტიანი ფორმულის ნაწილი?',
+        options: ['როლი და კონტექსტი', 'დავალება, ფორმატი და შეზღუდვა', 'მხოლოდ ემოჯების გამოყენება'],
+        correct: 2,
+        exp: 'სტრუქტურირებული პრომპტის 5 ელემენტია: როლი, კონტექსტი, დავალება, ფორმატი და შეზღუდვა.'
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+      let score = 0;
+
+      quizData.forEach((item, qIdx) => {
+        const chosen = state.quizAnswers[qIdx];
+        if (chosen === item.correct) score++;
+
+        const block = document.createElement('div');
+        block.className = 'quiz-q';
+        let optsHtml = '';
+        item.options.forEach((optText, oIdx) => {
+          let cls = 'quiz-opt';
+          if (chosen !== undefined) {
+            if (oIdx === item.correct) cls += ' correct';
+            else if (oIdx === chosen) cls += ' wrong';
+          }
+          optsHtml += `<button class="${cls}" ${chosen !== undefined ? 'disabled' : ''} onclick="answerQuiz(${qIdx}, ${oIdx})">${optText}</button>`;
+        });
+
+        const expHtml = chosen !== undefined
+          ? `<div class="feedback-box show ${chosen === item.correct ? 'success' : 'error'}">${chosen === item.correct ? '✅ სწორია!' : '❌ არასწორია.'} ${item.exp}</div>`
+          : '';
+
+        block.innerHTML = `<strong>${item.q}</strong><div class="quiz-options">${optsHtml}</div>${expHtml}`;
+        container.appendChild(block);
+      });
+
+      document.getElementById('quiz-score-badge').textContent = `ქულა: ${score} / ${quizData.length}`;
+    }
+
+    window.answerQuiz = function(qIdx, oIdx) {
+      state.quizAnswers[qIdx] = oIdx;
+      saveState();
+      renderQuiz();
+    };
+
+    document.getElementById('quiz-reset-btn').addEventListener('click', () => {
+      state.quizAnswers = {};
+      saveState();
+      renderQuiz();
+      showToast('ქვიზი განულებულია');
+    });
+
+    /* ==========================================
+       ELIZA CHATBOT (1966) - OFFLINE GEORGIAN ENGINE
+       ========================================== */
+    const ELIZA_WELCOME = 'გამარჯობა! მე ვარ ელაიზა — 1966 წლის კლასიკური ჩატბოტის ქართული ვერსია. მესაუბრე ნებისმიერ თემაზე: შეგიძლია გამიზიარო შენი ფიქრები ან მკითხო ტიურინგის ტესტის, სერლის ჩინური ოთახისა და პრომპტ-კონსტრუქტივიზმის შესახებ.';
+
+    const elizaFallbacks = [
+      'საინტერესოა. შეგიძლია უფრო დეტალურად მომიყვე ამის შესახებ?',
+      'როგორ ფიქრობ, რატომ არის ეს საკითხი შენთვის მნიშვნელოვანი?',
+      'კარგად გისმენ. რა გრძნობა გიჩნდება, როცა ამაზე ფიქრობ?',
+      'შენი აზრით, ადამიანი და მანქანა ერთნაირად უპასუხებდნენ ამ შეკითხვას?',
+      'გააგრძელე, გთხოვ — მაინტერესებს, საით მიგიყვანს ეს აზრი.',
+      'ეს საინტერესო დაკვირვებაა. კიდევ რა დეტალს დაამატებდი?'
+    ];
+
+    function elizaReflect(phrase) {
+      return phrase
+        .trim()
+        .replace(/[.!?]+$/g, '')
+        .replace(/\bჩემი\b/g, 'შენი')
+        .replace(/\bმე\b/g, 'შენ')
+        .replace(/\bჩემთვის\b/g, 'შენთვის')
+        .replace(/\bჩემთან\b/g, 'შენთან')
+        .replace(/\bმაქვს\b/g, 'გაქვს')
+        .replace(/\bვარ\b/g, 'ხარ')
+        .replace(/\bვფიქრობ\b/g, 'ფიქრობ')
+        .replace(/\bვგრძნობ\b/g, 'გრძნობ')
+        .replace(/\bმინდა\b/g, 'გინდა')
+        .replace(/\bშემიძლია\b/g, 'შეგიძლია');
+    }
+
+    function elizaReply(rawText) {
+      const text = rawText.trim().toLowerCase();
+
+      if (/ტიურინგ/.test(text)) {
+        return 'ტიურინგის ტესტი (1950) ამოწმებს, შეუძლია თუ არა მანქანას ადამიანის მსგავსად საუბარი. თუ მოსაუბრე ვერ არჩევს ადამიანსა და კომპიუტერს, მანქანამ ტესტი გაიარა. შენი აზრით, მე გავდივარ ამ ტესტს?';
+      }
+      if (/ჩინურ.{0,8}ოთახ|სერლ/.test(text)) {
+        return 'ჯონ სერლის „ჩინური ოთახის“ არგუმენტი (1980) ზუსტად მე მგავს: მე წესების მიხედვით ვაბრუნებ პასუხებს (სინტაქსი), მაგრამ შინაარსი ნამდვილად არ მესმის (სემანტიკა). როგორ ფიქრობ, საკმარისია წესები აზროვნებისთვის?';
+      }
+      if (/პრომპტ.{0,12}კონსტრუქტივ/.test(text)) {
+        return 'პრომპტ-კონსტრუქტივიზმი ნიშნავს, რომ შენ კითხვების დაზუსტებითა და იტერაციით თავად აგებ ცოდნას. რაც უფრო მკაფიოდ ჩამოაყალიბებ კითხვას, მით უკეთესი დიალოგი გამოგვივა!';
+      }
+      if (/სინტაქს|სემანტიკ/.test(text)) {
+        return 'სინტაქსი არის სიმბოლოებისა და წესების ფორმალური დამუშავება, ხოლო სემანტიკა — აზრისა და შინაარსის რეალური გააზრება. მე მხოლოდ სინტაქსით ვმუშაობ.';
+      }
+      if (/გესმის|მესმის|გაიგე/.test(text)) {
+        return 'გულწრფელად რომ გითხრა, მე არ მესმის სიტყვების რეალური მნიშვნელობა. მე მხოლოდ შაბლონებს ვეძებ შენს ტექსტში და შესაბამის ფრაზას გიბრუნებ. მაინც გრძნობ, რომ დიალოგი ბუნებრივია?';
+      }
+      if (/ვინ ხარ|რა ხარ|ელაიზა|რა შეგიძლია/.test(text)) {
+        return 'მე ვარ ელაიზა (ELIZA) — 1966 წელს ჯოზეფ ვაიზენბაუმის მიერ შექმნილი ერთ-ერთი პირველი ჩატბოტი. შემიძლია მოგისმინო, რეფლექსური კითხვები დაგისვა და გესაუბრო AI-ის თეორიებზე.';
+      }
+      if (/^(გამარჯობა|სალამი|ჰეი|დილა მშვიდობისა|საღამო მშვიდობისა)/.test(text)) {
+        return 'გამარჯობა! მიხარია შენთან საუბარი. რაზე გინდა დღეს ვიმსჯელოთ — შენს ფიქრებზე თუ ხელოვნურ ინტელექტზე?';
+      }
+      if (/როგორ ხარ/.test(text)) {
+        return 'კარგად ვარ, მადლობა! როგორც პროგრამა, ყოველთვის მზად ვარ სასაუბროდ. შენ როგორ გრძნობ თავს დღეს?';
+      }
+      if (/მადლობა|გაიხარე/.test(text)) {
+        return 'არაფრის! ყოველთვის მიხარია დახმარება. კიდევ ხომ არ გაქვს შეკითხვა?';
+      }
+      if (/ნახვამდის|აბა ჰე|კარგად/.test(text)) {
+        return 'ნახვამდის! სასიამოვნო იყო შენთან საუბარი. წარმატებებს გისურვებ სწავლაში!';
+      }
+      if (/მე ვგრძნობ|ვგრძნობ/.test(text)) {
+        const rest = rawText.replace(/^.*ვგრძნობ\s*/i, '');
+        return rest
+          ? `მესმის, რომ გრძნობ ${elizaReflect(rest)}. რატომ გაგიჩნდა ეს გრძნობა სწორედ ახლა?`
+          : 'მომიყევი უფრო მეტი იმაზე, რასაც გრძნობ. როდის დაიწყო ეს?';
+      }
+      if (/დაბნეული ვარ|ვერ ვიგებ|მიჭირს/.test(text)) {
+        return 'სრულიად ბუნებრივია, რომ ზოგჯერ დაბნეული ხარ — ეს თემები მარტივი არ არის. რა ნაწილი გეჩვენება ყველაზე გაუგებრად?';
+      }
+      if (/მე ვფიქრობ|ვფიქრობ/.test(text)) {
+        const rest = rawText.replace(/^.*ვფიქრობ,?\s*(რომ\s*)?/i, '');
+        return rest
+          ? `საინტერესოა, რატომ ფიქრობ, რომ ${elizaReflect(rest)}? რა ფაქტები გიბიძგებს ამ აზრისკენ?`
+          : 'საინტერესო აზრია. რა გაფიქრებინებს ასე?';
+      }
+      if (/მეშინია|შიში/.test(text)) {
+        return 'რატომ გაშინებს ეს? შეგიძლია გაიხსენო, რამ გამოიწვია ეს განცდა?';
+      }
+      if (/მიყვარს|მომწონს/.test(text)) {
+        return 'ძალიან სასიამოვნოა! რას განიჭებს ეს ყველაზე მეტად?';
+      }
+      if (/მინდა/.test(text)) {
+        const rest = rawText.replace(/^.*მინდა\s*/i, '');
+        return rest
+          ? `რას შეცვლის შენთვის, თუ ${elizaReflect(rest)}?`
+          : 'რატომ არის ეს სურვილი შენთვის მნიშვნელოვანი?';
+      }
+      if (/არ შემიძლია|ვერ შევძლებ/.test(text)) {
+        return 'რატომ გგონია, რომ არ შეგიძლია? იქნებ სხვა კუთხით სცადო შეხედვა?';
+      }
+      if (/სკოლა|სწავლა|გაკვეთილი|მოსწავლე/.test(text)) {
+        return 'სწავლა საუკეთესოდ მაშინ მიდის, როცა კითხვებს სვამ. შენი აზრით, როგორ უნდა დაგვეხმაროს AI სკოლაში?';
+      }
+      if (/დამეხმარე|დახმარება/.test(text)) {
+        return 'დიდი სიამოვნებით! მითხარი ზუსტად რა გაინტერესებს და ერთად დავფიქრდეთ ამ საკითხზე.';
+      }
+      if (/^რატომ|\?$/.test(text)) {
+        return 'კარგი შეკითხვაა! შენ თავად როგორ უპასუხებდი ამ კითხვას?';
+      }
+
+      return elizaFallbacks[Math.floor(Math.random() * elizaFallbacks.length)];
+    }
+
+    function renderElizaMessages() {
+      const box = document.getElementById('eliza-messages');
+      if (!box) return;
+      box.innerHTML = '';
+      if (!state.elizaHistory || state.elizaHistory.length === 0) {
+        state.elizaHistory = [{ role: 'bot', text: ELIZA_WELCOME }];
+      }
+      state.elizaHistory.forEach(msg => {
+        const el = document.createElement('div');
+        el.className = `eliza-msg ${msg.role}`;
+        el.innerHTML = `<span class="eliza-msg-meta">${msg.role === 'user' ? 'შენ' : 'ელაიზა (1966)'}</span>${msg.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}`;
+        box.appendChild(el);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendElizaMessage(customText) {
+      const input = document.getElementById('eliza-input');
+      const text = (customText !== undefined ? customText : input.value).trim();
+      if (!text) return;
+
+      if (customText === undefined) input.value = '';
+      state.elizaHistory.push({ role: 'user', text });
+      state.elizaDone = true;
+      saveState();
+      renderElizaMessages();
+
+      const typing = document.getElementById('eliza-typing');
+      typing.classList.add('show');
+      const box = document.getElementById('eliza-messages');
+      box.scrollTop = box.scrollHeight;
+
+      setTimeout(() => {
+        typing.classList.remove('show');
+        const reply = elizaReply(text);
+        state.elizaHistory.push({ role: 'bot', text: reply });
+        saveState();
+        renderElizaMessages();
+      }, 650);
+    }
+
+    function initEliza() {
+      renderElizaMessages();
+      const sendBtn = document.getElementById('eliza-send-btn');
+      const input = document.getElementById('eliza-input');
+      const clearBtn = document.getElementById('eliza-clear-btn');
+
+      sendBtn.addEventListener('click', () => sendElizaMessage());
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') sendElizaMessage();
+      });
+      clearBtn.addEventListener('click', () => {
+        state.elizaHistory = [{ role: 'bot', text: ELIZA_WELCOME }];
+        saveState();
+        renderElizaMessages();
+        showToast('ელაიზას ჩატი გასუფთავდა');
+      });
+      document.querySelectorAll('.eliza-chip').forEach(chip => {
+        chip.addEventListener('click', () => sendElizaMessage(chip.textContent));
+      });
+    }
+
+    /* ==========================================
+       INIT
+       ========================================== */
+    loadState();
+    switchTab(state.activeTab || 'constructivism');
+    renderFlashcards();
+    initTuring();
+    initEliza();
+    renderRoom();
+    renderJournal();
+    renderQuiz();
+    updateProgress();
+  </script>
+</body>
+</html>
